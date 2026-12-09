@@ -32,3 +32,9 @@
 - All 39 tests passed. The one-batch CPU test brought loss from 8.2956 to 0.1781 in 25 steps. An interrupted CPU run resumed from step 4 and exactly matched the uninterrupted model weights, optimizer tensors, and JSONL metrics at step 8.
 - A 20-step CUDA smoke test exercised the full 15.44M model at context 256 with a batch size of four and two accumulation batches. PyTorch reserved at most 552 MiB on the RTX 3050. The run used local sample data.
 - Checkpoints save the optimizer, mixed-precision scaler, and step counter. Batch choices can be rebuilt from the saved step and seed. Resume checks that the tokenizer is the same, even when a different tokenizer has the same vocabulary size.
+
+## Milestone 6 · Generation and fine-tuning
+
+- Added `src/mini_llm/generate.py`, `src/mini_llm/sft.py`, `scripts/chat.py`, `scripts/sft.py`, and `tests/test_generate_and_sft.py`. Generation supports greedy decoding, random sampling, and early stopping. Fine-tuning accepts built-in examples and prompt/response JSONL files.
+- All 49 tests passed. Greedy output matched with and without the cache, even after the context filled. Tests covered sampling cutoffs, deterministic seeds, repeated tokens, and EOS stopping. A gradient check confirmed that masked prompt and padding positions contribute zero directly to the loss.
+- The fine-tuning overfit test reached 0.1832 loss in 20 steps and then generated the exact training reply. When examples exceed the context, the formatter keeps the role markers and reserves space for the reply and EOS.
