@@ -38,3 +38,10 @@
 - Added `src/mini_llm/generate.py`, `src/mini_llm/sft.py`, `scripts/chat.py`, `scripts/sft.py`, and `tests/test_generate_and_sft.py`. Generation supports greedy decoding, random sampling, and early stopping. Fine-tuning accepts built-in examples and prompt/response JSONL files.
 - All 49 tests passed. Greedy output matched with and without the cache, even after the context filled. Tests covered sampling cutoffs, deterministic seeds, repeated tokens, and EOS stopping. A gradient check confirmed that masked prompt and padding positions contribute zero directly to the loss.
 - The fine-tuning overfit test reached 0.1832 loss in 20 steps and then generated the exact training reply. When examples exceed the context, the formatter keeps the role markers and reserves space for the reply and EOS.
+
+## Milestone 7 · Evaluation and Streamlit demo
+
+- Added `src/mini_llm/eval.py`, `scripts/evaluate.py`, `src/mini_llm/ui.py`, `src/mini_llm/demo.py`, `scripts/build_demo.py`, the demo assets under `src/mini_llm/assets/`, and `tests/test_integration.py`. Evaluation saves loss, perplexity, speed, and generated samples. Streamlit 1.56.0 displays model settings and training curves and can load local weights or a bundled checkpoint trained on one short continuation.
+- From a cleared pytest cache, all 52 tests passed with CUDA available. All 52 also passed with CUDA hidden, exercising automatic CPU fallback. The integration tests imported every script, checked the evaluation report, and used the Streamlit test runner to render all three charts and generate the bundled reply.
+- A live TinyStories run streamed eight stories per split and wrote 1,642 training and 2,172 validation IDs. It reached CUDA step 20 using the small subset's vocabulary. A separate offline CPU run exercised preparation, training, fine-tuning, evaluation, and chat from the command line.
+- The local virtual environment was configured to reuse the system CUDA-enabled PyTorch installation. The README includes new-environment setup and commands for the full TinyStories run, resume, evaluation, and fine-tuning. Full-corpus pretraining was left for the user to start.
