@@ -25,3 +25,10 @@
 - Added `src/mini_llm/model.py`, `tests/test_model.py`, and `tests/conftest.py`. The model uses rotary positions, grouped attention, and shared input and output weights. During generation, a cache lets it reuse keys and values for earlier tokens.
 - All 35 tests passed. Changing a future token kept all earlier logits within 1e-5. Cached and full float32 logits agreed within 1e-4 for single-token and multi-token cache updates. Every trainable parameter received finite, nonzero gradients.
 - The model tests counted 559,584 weights for `tiny_debug`, 11,015,040 for `base_15m`, and 15,438,720 for `story_15m`. Multi-token cache updates use a mask offset by the cached prefix so new tokens can attend to the prefix without seeing later tokens.
+
+## Milestone 5 · Pretraining
+
+- Added `src/mini_llm/trainer.py`, `scripts/train.py`, and `tests/test_trainer.py`. Training updates the model in small batches and keeps a log, a latest checkpoint, and a checkpoint for the best validation loss.
+- All 39 tests passed. The one-batch CPU test brought loss from 8.2956 to 0.1781 in 25 steps. An interrupted CPU run resumed from step 4 and exactly matched the uninterrupted model weights, optimizer tensors, and JSONL metrics at step 8.
+- A 20-step CUDA smoke test exercised the full 15.44M model at context 256 with a batch size of four and two accumulation batches. PyTorch reserved at most 552 MiB on the RTX 3050. The run used local sample data.
+- Checkpoints save the optimizer, mixed-precision scaler, and step counter. Batch choices can be rebuilt from the saved step and seed. Resume checks that the tokenizer is the same, even when a different tokenizer has the same vocabulary size.
