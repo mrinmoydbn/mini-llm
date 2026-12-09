@@ -12,3 +12,10 @@
 - Added `src/mini_llm/tokenizer.py`, `scripts/train_tokenizer.py`, and `tests/test_tokenizer.py`. The tokenizer starts with all 256 byte values and merges frequently repeated pairs into larger tokens. Even text it has never seen can be represented using the original bytes.
 - All 23 tests passed on Windows with the Rust-backed `tokenizers` 0.23.3. Tests checked exact round trips for punctuation, whitespace, Unicode, and the five chat markers. They also checked that reversing the small training corpus produced the same saved tokenizer and that an empty corpus still supports every byte.
 - The vocabulary budget includes five reserved IDs. A small corpus can produce fewer tokens than requested if it runs out of pairs that occur at least twice.
+- A separate installation and import verified the `tokenizers` 0.23.3 Windows wheel on Python 3.14.6.
+
+## Milestone 3 · Dataset preparation
+
+- Added `src/mini_llm/data.py`, `scripts/prepare_data.py`, and `tests/test_data.py`. Preparation writes two-byte token IDs and puts an end marker after each document. Training reads one window from disk at a time and pairs each input token with the one that follows it.
+- All 28 tests passed. They checked the exact byte layout, one-token shift, end markers, out-of-range IDs, odd-length files, local text and JSONL, and the network-free sample command. A stub of the TinyStories stream checked both hosted split names and document limits.
+- Preparation stages both splits before publishing them, so a parsing or tokenization failure leaves existing outputs in place. Tokenizer training uses a capped subset of training documents, and TinyStories uses its published validation split.
