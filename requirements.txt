@@ -1,1 +1,2 @@
 torch>=2.5
+tokenizers>=0.23
