@@ -19,3 +19,9 @@
 - Added `src/mini_llm/data.py`, `scripts/prepare_data.py`, and `tests/test_data.py`. Preparation writes two-byte token IDs and puts an end marker after each document. Training reads one window from disk at a time and pairs each input token with the one that follows it.
 - All 28 tests passed. They checked the exact byte layout, one-token shift, end markers, out-of-range IDs, odd-length files, local text and JSONL, and the network-free sample command. A stub of the TinyStories stream checked both hosted split names and document limits.
 - Preparation stages both splits before publishing them, so a parsing or tokenization failure leaves existing outputs in place. Tokenizer training uses a capped subset of training documents, and TinyStories uses its published validation split.
+
+## Milestone 4 · Transformer
+
+- Added `src/mini_llm/model.py`, `tests/test_model.py`, and `tests/conftest.py`. The model uses rotary positions, grouped attention, and shared input and output weights. During generation, a cache lets it reuse keys and values for earlier tokens.
+- All 35 tests passed. Changing a future token kept all earlier logits within 1e-5. Cached and full float32 logits agreed within 1e-4 for single-token and multi-token cache updates. Every trainable parameter received finite, nonzero gradients.
+- The model tests counted 559,584 weights for `tiny_debug`, 11,015,040 for `base_15m`, and 15,438,720 for `story_15m`. Multi-token cache updates use a mask offset by the cached prefix so new tokens can attend to the prefix without seeing later tokens.
